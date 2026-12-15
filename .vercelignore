@@ -1,0 +1,5 @@
+*.pptx
+*.md
+.env
+.env*
+server.js

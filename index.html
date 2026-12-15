@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WeekendGo helps you find realistic 2-day weekend trips filtered by budget and vibe, preview itineraries, and calculate per-person costs live." />
+  <meta property="og:title" content="WeekendGo — Interactive Budget Weekend Trip Planner" />
+  <meta property="og:description" content="Filter 2-day trips by budget and vibe, view itineraries, save favorites, and calculate exact per-person costs." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='26' font-weight='bold'%3EWG%3C/text%3E%3C/svg%3E" />
+  <title>WeekendGo — Interactive Weekend Trip Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#home" class="logo">
+        <span class="logo-badge">WG</span>
+        <span>WeekendGo</span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#trips">Explore Trips</a>
+        <a href="#ai-planner">AI Planner</a>
+        <a href="#calculator">Cost Calculator</a>
+        <a href="#plan">Plan &amp; Save</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="wishlistBtn" class="icon-pill" title="Saved Wishlist">
+          &#9829; Saved (<span id="wishlistCount">0</span>)
+        </button>
+        <button type="button" id="themeToggle" class="icon-pill" title="Switch Light/Dark Mode">
+          &#9790; Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HERO -->
+  <section id="home" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Interactive Travel Startup Project</span>
+        <h1>Plan a 2-Day Weekend Trip Without Overspending.</h1>
+        <p>
+          <strong>WeekendGo</strong> helps you find realistic weekend getaways in real time.
+          Slide your budget, pick a vibe, preview the full 2-day itinerary, save favorites,
+          and calculate exact per-person costs instantly.
+        </p>
+        <div class="hero-actions">
+          <a href="#trips" class="btn btn-accent">Explore Trips</a>
+          <a href="#ai-planner" class="btn btn-light">AI Budget Planner</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>What Makes It Reactive?</h3>
+        <div class="step-row">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Live Budget Slider</strong>
+            <p>Drag from Rs. 2,500 to Rs. 10,000 and cards update instantly.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Wishlist &amp; Itinerary Popup</strong>
+            <p>Heart favorite places and view Day 1 / Day 2 plans in a modal.</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Live Cost Calculator</strong>
+            <p>Change travelers, stay tier, or transport—see per-head cost live.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. EXPLORE TRIPS (REACTIVE SLIDER + PILLS + WISHLIST HEARTS) -->
+  <section id="trips" class="section section-alt">
+    <div class="container">
+      <div class="section-head-flex">
+        <div>
+          <h2 class="section-title">Explore Weekend Getaways</h2>
+          <p class="section-sub">
+            Showing <strong id="matchCount">0</strong> <span id="matchWord">trips</span> within your budget. Click &#9825; to save or view the 2-day plan.
+          </p>
+        </div>
+        <button type="button" id="onlySavedToggle" class="btn btn-outline btn-small">
+          Show Only Saved (0)
+        </button>
+      </div>
+
+      <!-- Reactive Controls -->
+      <div class="controls-panel">
+        <div class="control-top">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search place or activity (e.g., Jaipur, rafting, coffee, beach)..."
+          />
+          <div class="slider-wrap">
+            <div class="slider-label">
+              <span>Max Budget / Person:</span>
+              <strong id="budgetValue">Rs. 8,000</strong>
+            </div>
+            <input
+              type="range"
+              id="budgetSlider"
+              min="2500"
+              max="10000"
+              step="500"
+              value="8000"
+            />
+          </div>
+        </div>
+
+        <div class="vibe-chips" id="vibeChips">
+          <button type="button" class="chip active" data-vibe="All">All Vibes</button>
+          <button type="button" class="chip" data-vibe="Hills & Nature">Hills &amp; Nature</button>
+          <button type="button" class="chip" data-vibe="Beach">Beach</button>
+          <button type="button" class="chip" data-vibe="Heritage">Heritage</button>
+          <button type="button" class="chip" data-vibe="Adventure">Adventure</button>
+        </div>
+      </div>
+
+      <div id="tripGrid" class="trip-grid"></div>
+      <p id="noTripsMsg" class="empty-msg hidden">
+        No trips match this filter. Try sliding the budget higher or clicking "All Vibes".
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. AI BUDGET TRIP PLANNER -->
+  <section id="ai-planner" class="section">
+    <div class="container">
+      <div class="section-head-flex">
+        <div>
+          <h2 class="section-title">AI Budget Trip Planner</h2>
+          <p class="section-sub">
+            Enter your exact budget and starting city—our AI planner recommends what trip you should make, splits your budget, and gives backup options.
+          </p>
+        </div>
+        <span class="pill-dark">Smart Trip Planner</span>
+      </div>
+
+      <div class="calc-grid">
+        <form id="aiForm" class="form-card" novalidate>
+          <div class="form-row">
+            <label for="aiBudgetAmount">Your Exact Budget (Rs.) *</label>
+            <input type="number" id="aiBudgetAmount" min="500" step="500" value="4000" placeholder="e.g., 4000" required />
+            <div class="budget-quick-chips" id="aiBudgetChips">
+              <button type="button" class="chip-mini" data-amt="2000">Rs. 2,000</button>
+              <button type="button" class="chip-mini active" data-amt="4000">Rs. 4,000</button>
+              <button type="button" class="chip-mini" data-amt="7000">Rs. 7,000</button>
+              <button type="button" class="chip-mini" data-amt="12000">Rs. 12,000</button>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="aiBudgetScope">Budget Type</label>
+              <select id="aiBudgetScope">
+                <option value="Per Person" selected>Per Person</option>
+                <option value="Total Group Budget">Total Group Budget</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="aiDays">Trip Days</label>
+              <select id="aiDays">
+                <option value="1">1 Day Trip</option>
+                <option value="2" selected>2 Days (Weekend)</option>
+                <option value="3">3 Days (Long Weekend)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="aiCity">Starting City *</label>
+              <input type="text" id="aiCity" placeholder="e.g., Pune, Delhi, Mumbai" required />
+            </div>
+            <div class="form-row">
+              <label for="aiTravelers">Travelers</label>
+              <input type="number" id="aiTravelers" min="1" max="20" value="2" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-row">
+              <label for="aiVibe">Preferred Vibe</label>
+              <select id="aiVibe">
+                <option value="Any">Surprise Me (Best Value)</option>
+                <option value="Hills & Nature">Hills &amp; Nature</option>
+                <option value="Beach">Beach</option>
+                <option value="Heritage">Heritage</option>
+                <option value="Adventure">Adventure</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="aiInterests">Interests (Optional)</label>
+              <input type="text" id="aiInterests" placeholder="e.g., waterfalls, local food" />
+            </div>
+          </div>
+
+          <button type="submit" id="aiSubmitBtn" class="btn btn-accent btn-full">
+            Tell Me What Trip to Make
+          </button>
+          <p id="aiStatusMsg" class="status-msg hidden"></p>
+        </form>
+
+        <div class="calc-result-card" id="aiResultCard">
+          <span class="pill-dark" id="aiModelBadge">Ready</span>
+          <h3 id="aiDestTitle">What Trip Fits Your Budget?</h3>
+          <p class="muted" id="aiWhyText">
+            Enter your exact budget and starting city, then click "Tell Me What Trip to Make".
+          </p>
+
+          <div id="aiPlanBody" class="hidden">
+            <div class="ai-cost-pill">
+              Estimated Total: <strong id="aiEstCost"></strong>
+              <span class="muted" id="aiTravelInfo"></span>
+            </div>
+
+            <div class="budget-split-grid">
+              <div class="split-cell"><span>Travel</span><strong id="splitTravel">-</strong></div>
+              <div class="split-cell"><span>Stay</span><strong id="splitStay">-</strong></div>
+              <div class="split-cell"><span>Food</span><strong id="splitFood">-</strong></div>
+              <div class="split-cell"><span>Activities</span><strong id="splitAct">-</strong></div>
+            </div>
+
+            <div class="day-box ai-itinerary-box">
+              <h4>Recommended Day-by-Day Plan</h4>
+              <ul id="aiItineraryList"></ul>
+            </div>
+
+            <p class="ai-tip-box">
+              <strong>Money-Saving Tip:</strong> <span id="aiSmartTip"></span>
+            </p>
+
+            <div class="alt-section">
+              <h4>2 Other Trips You Can Make In This Budget</h4>
+              <div id="aiAltList" class="alt-list"></div>
+            </div>
+
+            <button type="button" id="useAiPlanBtn" class="btn btn-primary btn-full">
+              Use Best Trip in Enquiry Form
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LIVE TRIP COST CALCULATOR -->
+  <section id="calculator" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Instant Trip Cost Calculator</h2>
+      <p class="section-sub">Adjust group size, stay tier, and transport—numbers update live without reloading.</p>
+
+      <div class="calc-grid">
+        <div class="form-card">
+          <div class="form-row">
+            <label for="calcDest">Destination</label>
+            <select id="calcDest"></select>
+          </div>
+
+          <div class="form-row">
+            <label>Number of Travelers: <strong id="calcPeopleVal">4</strong></label>
+            <input type="range" id="calcPeople" min="1" max="12" value="4" />
+          </div>
+
+          <div class="form-row">
+            <label>Trip Length</label>
+            <div class="toggle-group" id="daysGroup">
+              <button type="button" class="seg-btn active" data-days="2">2 Days (1 Night)</button>
+              <button type="button" class="seg-btn" data-days="3">3 Days (2 Nights)</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Stay Type</label>
+            <div class="toggle-group" id="stayGroup">
+              <button type="button" class="seg-btn active" data-stay="hostel">Hostel (Budget)</button>
+              <button type="button" class="seg-btn" data-stay="hotel">3-Star Hotel</button>
+              <button type="button" class="seg-btn" data-stay="resort">Resort</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>Travel Mode</label>
+            <div class="toggle-group" id="modeGroup">
+              <button type="button" class="seg-btn active" data-mode="bus">Bus / Train</button>
+              <button type="button" class="seg-btn" data-mode="car">Shared Car</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-result-card">
+          <span class="pill-dark">Live Estimate</span>
+          <h3 id="calcTitle">Lonavala &amp; Bhushi Dam</h3>
+
+          <div class="price-big">
+            <div>
+              <span class="muted">Per Person</span>
+              <div class="big-num" id="perPersonCost">Rs. 0</div>
+            </div>
+            <div>
+              <span class="muted">Total Group</span>
+              <div class="big-num accent-text" id="totalGroupCost">Rs. 0</div>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <div class="break-row">
+              <span>Travel (Round Trip)</span>
+              <strong id="breakTravel">Rs. 0</strong>
+            </div>
+            <div class="break-row">
+              <span>Stay (<span id="breakNights">1</span> Night)</span>
+              <strong id="breakStay">Rs. 0</strong>
+            </div>
+            <div class="break-row">
+              <span>Food &amp; Local Sightseeing</span>
+              <strong id="breakFood">Rs. 0</strong>
+            </div>
+          </div>
+
+          <button type="button" id="useCalcInFormBtn" class="btn btn-accent btn-full">
+            Send Enquiry With This Estimate
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PLAN & SAVE TRIP ENQUIRY -->
+  <section id="plan" class="section section-alt">
+    <div class="container split-layout">
+      <div>
+        <h2 class="section-title">Save Your Trip Enquiry</h2>
+        <p class="section-sub">
+          Submit your weekend plan below. Saved enquiries stay in your browser even if you refresh.
+        </p>
+
+        <div class="saved-box">
+          <div class="saved-head">
+            <h3>Your Planned Enquiries (<span id="savedEnquiryCount">0</span>)</h3>
+            <button type="button" id="clearTripsBtn" class="btn-link">Clear All</button>
+          </div>
+          <div id="savedList"></div>
+          <p id="noSavedMsg" class="muted">No trip enquiries yet. Submit the form or use the calculator!</p>
+        </div>
+      </div>
+
+      <form id="tripForm" class="form-card" novalidate>
+        <div class="form-row">
+          <label for="destInput">Destination *</label>
+          <input type="text" id="destInput" placeholder="e.g., Rishikesh or Lonavala" required />
+        </div>
+
+        <div class="form-row">
+          <label for="budgetSelect">Estimated Budget / Person *</label>
+          <input type="text" id="budgetSelect" placeholder="e.g., Rs. 3,200 / person" required />
+        </div>
+
+        <div class="form-row">
+          <label for="peopleInput">Number of Travelers *</label>
+          <input type="number" id="peopleInput" min="1" max="20" placeholder="e.g., 4" required />
+        </div>
+
+        <div class="form-row">
+          <label for="userName">Your Name *</label>
+          <input type="text" id="userName" placeholder="Enter your name" required />
+        </div>
+
+        <div class="form-row">
+          <label for="userEmail">Your Email *</label>
+          <input type="email" id="userEmail" placeholder="you@example.com" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Save Trip Enquiry</button>
+        <p id="tripError" class="status-msg error hidden"></p>
+        <p id="tripSuccess" class="status-msg success hidden"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 5. CONTACT -->
+  <section id="contact" class="section">
+    <div class="container split-layout">
+      <div class="card">
+        <h3>About This Project</h3>
+        <p>
+          <strong>WeekendGo</strong> was built to make short 2-day budget travel planning fast and interactive.
+        </p>
+        <p class="contact-line"><strong>Email:</strong> hello@weekendgo-demo.com</p>
+        <p class="muted small-note">
+          Note: Prices are realistic estimates for demo purposes. Wishlist hearts, dark mode,
+          and saved enquiries use browser <code>localStorage</code>; an online database like Supabase can be added in Version 2.
+        </p>
+      </div>
+
+      <form id="contactForm" class="form-card" novalidate>
+        <h3>Suggest a Weekend Spot</h3>
+        <div class="form-row">
+          <label for="contactName">Your Name *</label>
+          <input type="text" id="contactName" placeholder="Your name" required />
+        </div>
+        <div class="form-row">
+          <label for="contactEmail">Email *</label>
+          <input type="email" id="contactEmail" placeholder="Your email" required />
+        </div>
+        <div class="form-row">
+          <label for="contactMsg">Place &amp; Message *</label>
+          <textarea id="contactMsg" rows="3" placeholder="Suggest a budget weekend destination..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <p id="contactStatus" class="status-msg hidden"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE ITINERARY MODAL -->
+  <div id="itineraryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="vibe-tag" id="modalVibe">Vibe</span>
+          <h3 id="modalTitle">Destination Name</h3>
+        </div>
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted" id="modalMeta"></p>
+
+      <div class="itinerary-days">
+        <div class="day-box">
+          <h4>Day 1 (Saturday)</h4>
+          <ul id="modalDay1"></ul>
+        </div>
+        <div class="day-box">
+          <h4>Day 2 (Sunday)</h4>
+          <ul id="modalDay2"></ul>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="modalCopyBtn" class="btn btn-outline">Copy 2-Day Plan</button>
+        <button type="button" id="modalCalcBtn" class="btn btn-primary">Open in Cost Calculator</button>
+        <button type="button" id="modalPlanBtn" class="btn btn-accent">Plan This Trip</button>
+      </div>
+      <p id="modalCopyMsg" class="status-msg success hidden"></p>
+    </div>
+  </div>
+
+  <!-- WISHLIST DRAWER -->
+  <div id="wishlistDrawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <h3>Saved Wishlist</h3>
+        <button type="button" id="closeDrawerBtn" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="wishlistItems" class="wishlist-list"></div>
+      <p id="emptyWishlistMsg" class="muted">Click the &#9825; heart on any trip card to save it here.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>WeekendGo</strong> — Interactive Budget Weekend Trip Planner</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

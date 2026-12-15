@@ -1,0 +1,9 @@
+{
+  "name": "weekend-go",
+  "version": "1.0.0",
+  "description": "Interactive 2-day weekend trip planner powered by Google Gemini API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
