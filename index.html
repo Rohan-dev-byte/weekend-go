@@ -209,6 +209,11 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <label for="aiTargetDest">Specific Place You Want to Visit (Optional)</label>
+            <input type="text" id="aiTargetDest" placeholder="Leave blank for AI picks, or enter e.g., Goa, Lahore" />
+          </div>
+
           <button type="submit" id="aiSubmitBtn" class="btn btn-accent btn-full">
             Tell Me What Trip to Make
           </button>
@@ -223,10 +228,14 @@
           </p>
 
           <div id="aiPlanBody" class="hidden">
+            <p id="aiBudgetVerdict" class="status-msg hidden"></p>
             <div class="ai-cost-pill">
-              Estimated Total: <strong id="aiEstCost"></strong>
+              Estimated Cost: <strong id="aiEstCost"></strong>
               <span class="muted" id="aiTravelInfo"></span>
             </div>
+            <p class="muted estimate-note">
+              Note: Estimated budget only — actual train, flight, and hotel prices vary by date.
+            </p>
 
             <div class="budget-split-grid">
               <div class="split-cell"><span>Travel</span><strong id="splitTravel">-</strong></div>

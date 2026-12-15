@@ -42,10 +42,24 @@ async function callSingleModel(modelName, promptText, apiKey) {
   return JSON.parse(cleaned);
 }
 
-async function callGeminiWithFallback({ city, budgetAmount, budgetScope, days, travelers, vibe, interests }, apiKey) {
+async function callGeminiWithFallback({ city, budgetAmount, budgetScope, days, travelers, vibe, interests, targetDest }, apiKey) {
+  const targetInstructions = targetDest
+    ? [
+        `- Desired Destination: ${targetDest}`,
+        ``,
+        `IMPORTANT: The user specifically wants to go to "${targetDest}" from "${city}" with Rs. ${budgetAmount} (${budgetScope}) for ${days} day(s).`,
+        `Evaluate HONESTLY whether "${targetDest}" is realistic inside Rs. ${budgetAmount} (including actual trains/flights/visa/stay).`,
+        `- If it IS realistic, set budgetCheck.fitsBudget = true and plan that trip.`,
+        `- If it is NOT realistic (for example international trips like Lahore or distant flights on a tiny budget), set budgetCheck.fitsBudget = false, explain the REAL minimum budget needed in budgetCheck.verdict, give the realistic cost breakdown for "${targetDest}" in bestTrip (do NOT fake a Rs. 4,000 cost!), AND list 2 closer trips from ${city} in "alternatives" that ACTUALLY fit inside Rs. ${budgetAmount}.`
+      ].join("\n")
+    : [
+        ``,
+        `Recommend the BEST ${days}-day trip that genuinely fits inside Rs. ${budgetAmount} (${budgetScope}), plus 2 realistic alternative trip options from ${city}.`,
+        `Set budgetCheck.fitsBudget = true and budgetCheck.verdict = "Fits your Rs. ${budgetAmount} budget!".`
+      ].join("\n");
+
   const promptText = [
-    `You are a smart, practical Indian budget travel planner.`,
-    `The user wants to know WHAT trip they should make strictly according to their budget.`,
+    `You are a smart, honest, practical Indian travel planner.`,
     `User Inputs:`,
     `- Starting City: ${city}`,
     `- Exact Budget: Rs. ${budgetAmount} (${budgetScope})`,
@@ -53,11 +67,14 @@ async function callGeminiWithFallback({ city, budgetAmount, budgetScope, days, t
     `- Travelers: ${travelers}`,
     `- Preferred Vibe: ${vibe}`,
     `- Extra Interests: ${interests || "None specified"}`,
-    ``,
-    `Recommend the BEST ${days}-day trip that genuinely fits inside Rs. ${budgetAmount} (${budgetScope}), plus 2 realistic alternative trip options from ${city}.`,
+    targetInstructions,
     `In "itinerary", provide exactly ${days} items ("Day 1" through "Day ${days}").`,
     `Return ONLY valid JSON with these exact keys:`,
     `{`,
+    `  "budgetCheck": {`,
+    `    "fitsBudget": true,`,
+    `    "verdict": "Short clear verdict about whether the budget is enough (mention realistic minimum if over budget)"`,
+    `  },`,
     `  "bestTrip": {`,
     `    "destination": "Place Name",`,
     `    "whyItFits": "1-2 short sentences explaining why this fits their exact budget",`,
@@ -119,6 +136,7 @@ module.exports = async function handler(req, res) {
     const travelers = Number(body.travelers || 2);
     const vibe = String(body.vibe || "Any").trim();
     const interests = String(body.interests || "").trim();
+    const targetDest = String(body.targetDest || "").trim();
 
     if (!city || budgetAmount < 500) {
       return res.status(400).json({
@@ -127,7 +145,7 @@ module.exports = async function handler(req, res) {
     }
 
     const { modelName, result } = await callGeminiWithFallback(
-      { city, budgetAmount, budgetScope, days, travelers, vibe, interests },
+      { city, budgetAmount, budgetScope, days, travelers, vibe, interests, targetDest },
       apiKey
     );
 

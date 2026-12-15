@@ -540,12 +540,21 @@ function renderAiBudgetResult(result, sourceLabel) {
   latestAiResult = result;
   const best = result.bestTrip || {};
   const split = best.budgetSplit || {};
+  const check = result.budgetCheck || {};
 
   document.getElementById("aiModelBadge").textContent = sourceLabel;
   document.getElementById("aiDestTitle").textContent = best.destination || "Recommended Trip";
   document.getElementById("aiWhyText").textContent = best.whyItFits || "";
   document.getElementById("aiEstCost").textContent = best.totalEstimated || "";
   document.getElementById("aiTravelInfo").textContent = best.transport ? ` • ${best.transport}` : "";
+
+  const verdictEl = document.getElementById("aiBudgetVerdict");
+  if (check.verdict) {
+    verdictEl.textContent = check.verdict;
+    verdictEl.className = `status-msg ${check.fitsBudget === false ? "warn" : "success"}`;
+  } else {
+    verdictEl.className = "status-msg hidden";
+  }
 
   document.getElementById("splitTravel").textContent = split.travel || "-";
   document.getElementById("splitStay").textContent = split.stay || "-";
@@ -579,7 +588,8 @@ function getAiInputs() {
     days: Number(document.getElementById("aiDays").value || 2),
     travelers: Number(document.getElementById("aiTravelers").value || 2),
     vibe: document.getElementById("aiVibe").value,
-    interests: document.getElementById("aiInterests").value.trim()
+    interests: document.getElementById("aiInterests").value.trim(),
+    targetDest: document.getElementById("aiTargetDest").value.trim()
   };
 }
 

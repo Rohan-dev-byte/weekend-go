@@ -574,6 +574,16 @@ input[type="range"] {
   color: var(--accent);
 }
 
+.estimate-note {
+  font-size: 0.8rem;
+  margin-top: 6px;
+}
+
+.status-msg.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 .ai-tip-box {
   background: var(--surface-alt);
   border-left: 4px solid var(--accent);
