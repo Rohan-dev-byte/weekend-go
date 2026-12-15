@@ -16,7 +16,8 @@ async function callGemini({ city, budgetAmount, budgetScope, days, travelers, vi
     `- Preferred Vibe: ${vibe}`,
     `- Extra Interests: ${interests || "None specified"}`,
     ``,
-    `Recommend the BEST trip that genuinely fits inside Rs. ${budgetAmount} (${budgetScope}), plus 2 realistic alternative trip options from ${city}.`,
+    `Recommend the BEST ${days}-day trip that genuinely fits inside Rs. ${budgetAmount} (${budgetScope}), plus 2 realistic alternative trip options from ${city}.`,
+    `In "itinerary", provide exactly ${days} items ("Day 1" through "Day ${days}").`,
     `Return ONLY valid JSON with these exact keys:`,
     `{`,
     `  "bestTrip": {`,
@@ -90,7 +91,7 @@ module.exports = async function handler(req, res) {
     const city = String(body.city || "").trim();
     const budgetAmount = Number(body.budgetAmount || 0);
     const budgetScope = String(body.budgetScope || "Per Person").trim();
-    const days = Number(body.days || 2);
+    const days = Math.min(15, Math.max(1, Number(body.days || 2)));
     const travelers = Number(body.travelers || 2);
     const vibe = String(body.vibe || "Any").trim();
     const interests = String(body.interests || "").trim();

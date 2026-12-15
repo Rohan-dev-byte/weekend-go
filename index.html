@@ -176,12 +176,8 @@
               </select>
             </div>
             <div class="form-row">
-              <label for="aiDays">Trip Days</label>
-              <select id="aiDays">
-                <option value="1">1 Day Trip</option>
-                <option value="2" selected>2 Days (Weekend)</option>
-                <option value="3">3 Days (Long Weekend)</option>
-              </select>
+              <label for="aiDays">Trip Days (1–15)</label>
+              <input type="number" id="aiDays" min="1" max="15" value="2" required />
             </div>
           </div>
 
@@ -281,11 +277,8 @@
           </div>
 
           <div class="form-row">
-            <label>Trip Length</label>
-            <div class="toggle-group" id="daysGroup">
-              <button type="button" class="seg-btn active" data-days="2">2 Days (1 Night)</button>
-              <button type="button" class="seg-btn" data-days="3">3 Days (2 Nights)</button>
-            </div>
+            <label for="calcDays">Trip Length: <strong id="calcDaysVal">2 Days (1 Night)</strong></label>
+            <input type="range" id="calcDays" min="1" max="14" value="2" />
           </div>
 
           <div class="form-row">
@@ -327,7 +320,7 @@
               <strong id="breakTravel">Rs. 0</strong>
             </div>
             <div class="break-row">
-              <span>Stay (<span id="breakNights">1</span> Night)</span>
+              <span>Stay (<span id="breakNightsLabel">1 Night</span>)</span>
               <strong id="breakStay">Rs. 0</strong>
             </div>
             <div class="break-row">

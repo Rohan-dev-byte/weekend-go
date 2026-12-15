@@ -263,7 +263,8 @@ function initCalculator() {
 function updateCalculator() {
   const trip = TRIPS.find((t) => t.id === Number(state.calc.tripId)) || TRIPS[0];
   const people = state.calc.people;
-  const nights = state.calc.days - 1;
+  const days = state.calc.days;
+  const nights = Math.max(0, days - 1);
   const stayPerNight = STAY_RATES[state.calc.stay];
 
   // Shared car splits fuel cost across travelers; bus/train is per person
@@ -273,15 +274,20 @@ function updateCalculator() {
       : trip.travelCost;
 
   const stayPerPerson = stayPerNight * nights;
-  const foodPerPerson = trip.foodPerDay * state.calc.days;
+  const foodPerPerson = trip.foodPerDay * days;
   const perPerson = travelPerPerson + stayPerPerson + foodPerPerson;
   const totalGroup = perPerson * people;
 
+  const daysLabel =
+    days === 1 ? "1 Day (Day Trip)" : `${days} Days (${nights} ${nights === 1 ? "Night" : "Nights"})`;
+  const nightsLabel = `${nights} ${nights === 1 ? "Night" : "Nights"}`;
+
   document.getElementById("calcTitle").textContent = trip.place;
   document.getElementById("calcPeopleVal").textContent = people;
+  document.getElementById("calcDaysVal").textContent = daysLabel;
   document.getElementById("perPersonCost").textContent = formatINR(perPerson);
   document.getElementById("totalGroupCost").textContent = formatINR(totalGroup);
-  document.getElementById("breakNights").textContent = nights;
+  document.getElementById("breakNightsLabel").textContent = nightsLabel;
   document.getElementById("breakTravel").textContent = formatINR(travelPerPerson * people);
   document.getElementById("breakStay").textContent = formatINR(stayPerPerson * people);
   document.getElementById("breakFood").textContent = formatINR(foodPerPerson * people);
@@ -362,6 +368,11 @@ document.getElementById("calcPeople").addEventListener("input", (e) => {
   updateCalculator();
 });
 
+document.getElementById("calcDays").addEventListener("input", (e) => {
+  state.calc.days = Number(e.target.value);
+  updateCalculator();
+});
+
 function bindSegmentedGroup(groupId, key, castFn) {
   document.getElementById(groupId).addEventListener("click", (e) => {
     const btn = e.target.closest(".seg-btn");
@@ -373,7 +384,6 @@ function bindSegmentedGroup(groupId, key, castFn) {
   });
 }
 
-bindSegmentedGroup("daysGroup", "days", Number);
 bindSegmentedGroup("stayGroup", "stay", String);
 bindSegmentedGroup("modeGroup", "mode", String);
 
@@ -588,8 +598,8 @@ document.getElementById("aiForm").addEventListener("submit", async (e) => {
   const btn = document.getElementById("aiSubmitBtn");
   statusEl.className = "status-msg hidden";
 
-  if (!payload.city || payload.budgetAmount < 500) {
-    statusEl.textContent = "Please enter your starting city and a budget of at least Rs. 500.";
+  if (!payload.city || payload.budgetAmount < 500 || payload.days < 1 || payload.days > 15) {
+    statusEl.textContent = "Please enter a starting city, budget >= Rs. 500, and 1 to 15 days.";
     statusEl.className = "status-msg error";
     return;
   }
