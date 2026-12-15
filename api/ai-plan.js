@@ -1,10 +1,48 @@
 // Vercel Serverless Function (and shared handler for local server.js)
 // Recommends trips and exact budget splits based on the user's exact budget using Google Gemini API.
+// Includes automatic fallback across verified Gemini Flash models on temporary 503/429 spikes.
 
-const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-flash-lite-latest"
+];
 
-async function callGemini({ city, budgetAmount, budgetScope, days, travelers, vibe, interests }, apiKey) {
+async function callSingleModel(modelName, promptText, apiKey) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: {
+        temperature: 0.7,
+        responseMimeType: "application/json"
+      }
+    })
+  });
+
+  if (!response.ok) {
+    const err = new Error(`Upstream status ${response.status}`);
+    err.status = response.status;
+    throw err;
+  }
+
+  const data = await response.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  if (!rawText) {
+    throw new Error("Empty model response");
+  }
+
+  const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  return JSON.parse(cleaned);
+}
+
+async function callGeminiWithFallback({ city, budgetAmount, budgetScope, days, travelers, vibe, interests }, apiKey) {
   const promptText = [
     `You are a smart, practical Indian budget travel planner.`,
     `The user wants to know WHAT trip they should make strictly according to their budget.`,
@@ -43,34 +81,21 @@ async function callGemini({ city, budgetAmount, budgetScope, days, travelers, vi
     `}`
   ].join("\n");
 
-  const response = await fetch(GEMINI_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey
-    },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: promptText }] }],
-      generationConfig: {
-        temperature: 0.7,
-        responseMimeType: "application/json"
+  let lastErr = null;
+  for (const modelName of MODELS) {
+    try {
+      const result = await callSingleModel(modelName, promptText, apiKey);
+      return { modelName, result };
+    } catch (err) {
+      lastErr = err;
+      // Retry next fallback model on temporary overload/rate/not-found errors
+      if ([404, 429, 500, 502, 503, 504].includes(err.status)) {
+        continue;
       }
-    })
-  });
-
-  if (!response.ok) {
-    const errBody = await response.text();
-    throw new Error(`Gemini API error (${response.status}): ${errBody.slice(0, 200)}`);
+      throw err;
+    }
   }
-
-  const data = await response.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  if (!rawText) {
-    throw new Error("Gemini returned an empty response.");
-  }
-
-  const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-  return JSON.parse(cleaned);
+  throw lastErr || new Error("All AI models are temporarily busy.");
 }
 
 module.exports = async function handler(req, res) {
@@ -81,8 +106,7 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
-      error: "GEMINI_API_KEY is not configured on the server yet.",
-      needsKey: true
+      error: "The trip planner service is not configured right now. Please try again later."
     });
   }
 
@@ -102,18 +126,19 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const result = await callGemini(
+    const { modelName, result } = await callGeminiWithFallback(
       { city, budgetAmount, budgetScope, days, travelers, vibe, interests },
       apiKey
     );
 
     return res.status(200).json({
-      model: "gemini-3.5-flash-lite",
+      model: modelName,
       result
     });
   } catch (err) {
-    return res.status(500).json({
-      error: err.message || "Failed to generate AI budget trip plan."
+    // Never expose raw provider JSON or API key details to end users
+    return res.status(503).json({
+      error: "Our AI planner is busy right now. Please click 'Tell Me What Trip to Make' again in a moment."
     });
   }
 };

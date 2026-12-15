@@ -216,6 +216,7 @@ body {
 /* Sections */
 .section {
   padding: 52px 0;
+  scroll-margin-top: 68px;
 }
 
 .section-alt {
